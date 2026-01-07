@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}AI Acquisition Planner - Powered by AI{% endblock %}
+{% block content %}
+
+<!-- Hero Section -->
+<div class="page-header" style="padding: 40px 0;">
+	<div class="step-badge">
+		<span class="step-badge-icon">🤖</span>
+		AI-POWERED PLATFORM
+	</div>
+	<h1 class="page-title" style="font-size: 48px;">
+		Intelligent <span>Acquisition</span> Planning
+	</h1>
+	<p class="page-description" style="font-size: 20px;">
+		Transform your M&A strategy with AI-powered financial analysis, scenario generation, and smart company ranking. Make data-driven acquisition decisions with confidence.
+	</p>
+</div>
+
+<!-- Features Overview -->
+<div class="results-grid" style="margin-top: 32px;">
+	<section class="results-section">
+		<div class="results-section-header">
+			<div class="results-section-icon blue">📊</div>
+			<h3 class="results-section-title">Financial Analysis</h3>
+		</div>
+		<p style="color: var(--text-secondary);">
+			Upload your financial data and let our system automatically compute key metrics including bank balance, yearly expenditure, and financial health indicators.
+		</p>
+	</section>
+	
+	<section class="results-section">
+		<div class="results-section-header">
+			<div class="results-section-icon purple">💡</div>
+			<h3 class="results-section-title">AI Scenario Generation</h3>
+		</div>
+		<p style="color: var(--text-secondary);">
+			Our AI generates strategic collaboration scenarios tailored to your company's profile, identifying synergies and partnership opportunities.
+		</p>
+	</section>
+	
+	<section class="results-section">
+		<div class="results-section-header">
+			<div class="results-section-icon orange">🎯</div>
+			<h3 class="results-section-title">Smart Predictions</h3>
+		</div>
+		<p style="color: var(--text-secondary);">
+			Apply machine learning models to identify acquisition targets based on different investment strategies: high growth, undervalued giants, or profitable companies.
+		</p>
+	</section>
+	
+	<section class="results-section">
+		<div class="results-section-header">
+			<div class="results-section-icon green">🏆</div>
+			<h3 class="results-section-title">Intelligent Ranking</h3>
+		</div>
+		<p style="color: var(--text-secondary);">
+			Get AI-powered rankings of potential acquisition targets based on your financial capacity, strategic goals, and market analysis.
+		</p>
+	</section>
+</div>
+
+<!-- The Process -->
+<section class="card" style="margin-top: 40px;">
+	<div class="card-header">
+		<div class="card-icon">🔄</div>
+		<div class="card-title-group">
+			<h2 class="card-title">The 6-Step Process</h2>
+			<p class="card-subtitle">From data upload to acquisition rankings</p>
+		</div>
+	</div>
+	
+	<div class="mode-cards" style="grid-template-columns: repeat(6, 1fr);">
+		<div class="mode-card" style="cursor: default;">
+			<div class="mode-card-icon">📁</div>
+			<div class="mode-card-title">1. Upload</div>
+			<div class="mode-card-desc">Financial data</div>
+		</div>
+		<div class="mode-card" style="cursor: default;">
+			<div class="mode-card-icon">💡</div>
+			<div class="mode-card-title">2. Scenarios</div>
+			<div class="mode-card-desc">AI generation</div>
+		</div>
+		<div class="mode-card" style="cursor: default;">
+			<div class="mode-card-icon">🎯</div>
+			<div class="mode-card-title">3. Select</div>
+			<div class="mode-card-desc">Choose target</div>
+		</div>
+		<div class="mode-card" style="cursor: default;">
+			<div class="mode-card-icon">🔮</div>
+			<div class="mode-card-title">4. Predict</div>
+			<div class="mode-card-desc">Find companies</div>
+		</div>
+		<div class="mode-card" style="cursor: default;">
+			<div class="mode-card-icon">🏆</div>
+			<div class="mode-card-title">5. Rank</div>
+			<div class="mode-card-desc">AI rankings</div>
+		</div>
+		<div class="mode-card" style="cursor: default;">
+			<div class="mode-card-icon">📋</div>
+			<div class="mode-card-title">6. Results</div>
+			<div class="mode-card-desc">Final report</div>
+		</div>
+	</div>
+	
+	<div class="form-actions" style="justify-content: center;">
+		<a href="{{ url_for('upload_page') }}" class="btn btn-primary btn-lg">
+			<span class="btn-icon">🚀</span>
+			Start Your Analysis
+		</a>
+	</div>
+</section>
+
+<style>
+@media (max-width: 1024px) {
+	.mode-cards {
+		grid-template-columns: repeat(3, 1fr) !important;
+	}
+}
+@media (max-width: 640px) {
+	.mode-cards {
+		grid-template-columns: repeat(2, 1fr) !important;
+	}
+}
+</style>
+
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends 'base.html' %}
+{% block title %}Step 5: Rank | AI Acquisition Planner{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div class="step-badge">
+		<span class="step-badge-icon">🏆</span>
+		STEP 5 OF 6
+	</div>
+	<h1 class="page-title">Rank Companies for <span>Acquisition</span></h1>
+	<p class="page-description">
+		Our AI analyzes all predicted companies against your financial capacity and scenario requirements to produce a final ranked list of acquisition targets.
+	</p>
+</div>
+
+<!-- What's Happening Info Box -->
+<div class="info-box">
+	<div class="info-box-header">
+		<div class="info-box-icon">🧮</div>
+		<h3 class="info-box-title">What happens in this step?</h3>
+	</div>
+	<div class="info-box-content">
+		The AI ranking algorithm considers:
+		<ul>
+			<li><strong>Your Financial Capacity</strong> — Bank balance and yearly expenditure from your uploaded data</li>
+			<li><strong>Company Financials</strong> — Revenue growth, gross profit, and market cap</li>
+			<li><strong>Scenario Alignment</strong> — How well each company fits your strategic scenario</li>
+			<li><strong>Acquisition Cost</strong> — Required investment amount for each target</li>
+		</ul>
+	</div>
+</div>
+
+<!-- Financial Input Card -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">💳</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Your Financial Capacity</h2>
+			<p class="card-subtitle">Review or adjust the values computed from your uploaded data</p>
+		</div>
+	</div>
+	
+	{% if metrics and (metrics.bank_balance or metrics.yearly_expenditure) %}
+	<div class="message info">
+		<span class="message-icon">💡</span>
+		<div>
+			<strong>Auto-Calculated:</strong> These values were computed from your uploaded financial data. You can override them if needed.
+		</div>
+	</div>
+	{% endif %}
+	
+	<form action="{{ url_for('rank_page') }}" method="post">
+		<div class="form-grid form-grid-2">
+			<div class="form-group">
+				<label>Available Bank Balance ($)</label>
+				<input type="number" step="any" name="bank_balance" value="{{ (metrics and metrics.bank_balance) or 0 }}" placeholder="Your available capital for acquisition..." />
+			</div>
+			<div class="form-group">
+				<label>Yearly Expenditure ($)</label>
+				<input type="number" step="any" name="yearly_expenditure" value="{{ (metrics and metrics.yearly_expenditure) or 0 }}" placeholder="Annual operating expenses..." />
+			</div>
+		</div>
+		<div class="form-actions">
+			<a href="{{ url_for('predict_page') }}" class="btn btn-secondary">
+				← Back to Predictions
+			</a>
+			<button type="submit" class="btn btn-primary btn-lg">
+				<span class="btn-icon">🏆</span>
+				Generate AI Rankings
+			</button>
+		</div>
+	</form>
+	
+	{% if session.rank_error %}
+	<div class="message error mt-4">
+		<span class="message-icon">⚠️</span>
+		<div>{{ session.rank_error }}</div>
+	</div>
+	{% endif %}
+</section>
+
+<!-- Ranking Results -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">📊</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Acquisition Rankings</h2>
+			<p class="card-subtitle">Companies ranked by acquisition suitability</p>
+		</div>
+	</div>
+	
+	{% if ranked_companies %}
+		<div class="message success">
+			<span class="message-icon">✅</span>
+			<div>
+				<strong>Rankings Complete!</strong> Our AI has analyzed and ranked the companies based on your criteria and financial capacity.
+			</div>
+		</div>
+		
+		{% if ranked_companies.text_before %}
+		<div class="ranked-text-content">
+			<h3>📝 AI Analysis</h3>
+			<pre class="mono">{{ ranked_companies.text_before }}</pre>
+		</div>
+		{% endif %}
+		
+		{% if ranked_companies.ranked_companies is defined %}
+			{% if ranked_companies.mode %}
+			<div class="message info">
+				<span class="message-icon">📌</span>
+				<div><strong>Strategy Mode:</strong> {{ ranked_companies.mode }}</div>
+			</div>
+			{% endif %}
+			
+			{% if ranked_companies.ranked_companies %}
+			<div class="table-container">
+				<table class="ranked-table">
+					<thead>
+						<tr>
+							<th>Rank</th>
+							<th>Company Name</th>
+							<th>Symbol</th>
+							<th>Gross Profit</th>
+							<th>Revenue Growth</th>
+							<th>Market Cap</th>
+							{% if ranked_companies.ranked_companies[0].required_amount is defined %}
+							<th>Required Amount</th>
+							{% endif %}
+						</tr>
+					</thead>
+					<tbody>
+						{% for company in ranked_companies.ranked_companies %}
+						<tr class="animate-fadeInUp stagger-item">
+							<td>
+								{% set rank = company.rank or loop.index %}
+								<span class="rank-badge {% if rank == 1 %}rank-1{% elif rank == 2 %}rank-2{% elif rank == 3 %}rank-3{% else %}rank-other{% endif %}">
+									{{ rank }}
+								</span>
+							</td>
+							<td><strong>{{ company.name or 'N/A' }}</strong></td>
+							<td>{{ company.symbol or 'N/A' }}</td>
+							<td>${{ company.gross_profit_formatted if company.gross_profit_formatted else (company.gross_profit if company.gross_profit else 'N/A') }}</td>
+							<td>{{ company.revenue_growth_formatted if company.revenue_growth_formatted else (company.revenue_growth ~ '%' if company.revenue_growth else 'N/A') }}</td>
+							<td>${{ company.market_cap_formatted if company.market_cap_formatted else (company.market_cap if company.market_cap else 'N/A') }}</td>
+							{% if company.required_amount is defined %}
+							<td><strong>${{ company.required_amount_formatted if company.required_amount_formatted else (company.required_amount if company.required_amount else 'N/A') }}</strong></td>
+							{% endif %}
+						</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			{% endif %}
+			
+			{% if ranked_companies.required_amount %}
+			<div class="metrics-grid mt-6">
+				<div class="metric-card">
+					<div class="metric-value">${{ ranked_companies.required_amount_formatted if ranked_companies.required_amount_formatted else ranked_companies.required_amount }}</div>
+					<div class="metric-label">Total Required Investment</div>
+				</div>
+			</div>
+			{% endif %}
+		{% else %}
+			<pre class="json">{{ ranked_companies | tojson(indent=2) }}</pre>
+		{% endif %}
+		
+		{% if ranked_companies.text_after %}
+		<div class="ranked-text-content">
+			<h3>📋 Additional Insights</h3>
+			<pre class="mono">{{ ranked_companies.text_after }}</pre>
+		</div>
+		{% endif %}
+		
+		<div class="form-actions">
+			<a href="{{ url_for('results_page') }}" class="btn btn-success btn-lg">
+				View Complete Results Summary →
+			</a>
+		</div>
+	{% else %}
+		<div class="empty-state">
+			<div class="empty-state-icon">🏆</div>
+			<h3 class="empty-state-title">No Rankings Yet</h3>
+			<p class="empty-state-desc">
+				Submit the form above to generate AI-powered acquisition rankings. Make sure you've completed the prediction step first.
+			</p>
+		</div>
+	{% endif %}
+</section>
+
+{% endblock %}

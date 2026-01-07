@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Step 3: Select Scenario | AI Acquisition Planner{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div class="step-badge">
+		<span class="step-badge-icon">🎯</span>
+		STEP 3 OF 6
+	</div>
+	<h1 class="page-title">Select Your <span>Target Scenario</span></h1>
+	<p class="page-description">
+		Choose the industry sector you want to target and paste the scenario you've selected. We'll then find all potential acquisition candidates in that sector.
+	</p>
+</div>
+
+<!-- What's Happening Info Box -->
+<div class="info-box">
+	<div class="info-box-header">
+		<div class="info-box-icon">🔎</div>
+		<h3 class="info-box-title">What happens in this step?</h3>
+	</div>
+	<div class="info-box-content">
+		When you submit your target sector and scenario:
+		<ul>
+			<li><strong>Sector Analysis</strong> — We scan the market for companies in your target sector</li>
+			<li><strong>Company Discovery</strong> — Find all publicly traded companies matching criteria</li>
+			<li><strong>Symbol Extraction</strong> — Retrieve stock symbols for financial analysis</li>
+			<li><strong>Data Preparation</strong> — Prepare company list for prediction models</li>
+		</ul>
+	</div>
+</div>
+
+<!-- Selection Card -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">🎪</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Define Your Acquisition Target</h2>
+			<p class="card-subtitle">Specify the sector and paste your preferred scenario</p>
+		</div>
+	</div>
+	
+	<form action="{{ url_for('select_scenario_page') }}" method="post">
+		<div class="form-grid">
+			<div class="form-group">
+				<label>Target Industry Sector</label>
+				<input type="text" name="intested_sector" value="{{ session.intested_sector or '' }}" placeholder="e.g., Healthcare, Technology, Finance, Energy..." required />
+			</div>
+			<div class="form-group full-width">
+				<label>Selected Scenario (from Step 2)</label>
+				<textarea name="selected_scenario" rows="4" placeholder="Paste the scenario text you've chosen from the generated scenarios...">{{ session.selected_scenario or '' }}</textarea>
+			</div>
+		</div>
+		<div class="form-actions">
+			<a href="{{ url_for('scenarios_page') }}" class="btn btn-secondary">
+				← Back to Scenarios
+			</a>
+			<button type="submit" class="btn btn-primary btn-lg">
+				<span class="btn-icon">🔍</span>
+				Find Companies in Sector
+			</button>
+		</div>
+	</form>
+	
+	{% if session.predict_error %}
+		<div class="message error mt-4">
+			<span class="message-icon">⚠️</span>
+			<div>{{ session.predict_error }}</div>
+		</div>
+	{% endif %}
+</section>
+
+<!-- Success Message & Next Step -->
+{% if session.intested_sector %}
+<section class="card animate-fadeInUp">
+	<div class="card-header">
+		<div class="card-icon">✅</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Sector Selected!</h2>
+			<p class="card-subtitle">Companies in "{{ session.intested_sector }}" sector have been loaded</p>
+		</div>
+	</div>
+	
+	<div class="message success">
+		<span class="message-icon">🎉</span>
+		<div>
+			<strong>Great choice!</strong> We've loaded potential acquisition candidates from the <strong>{{ session.intested_sector }}</strong> sector. 
+			Proceed to the next step to apply prediction models.
+		</div>
+	</div>
+	
+	<div class="form-actions">
+		<a href="{{ url_for('predict_page') }}" class="btn btn-success btn-lg">
+			Continue to Step 4: Predict Companies →
+		</a>
+	</div>
+</section>
+{% endif %}
+
+{% endblock %}

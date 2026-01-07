@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block title %}Step 1: Upload | AI Acquisition Planner{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div class="step-badge">
+		<span class="step-badge-icon">📊</span>
+		STEP 1 OF 6
+	</div>
+	<h1 class="page-title">Upload Your <span>Financial Data</span></h1>
+	<p class="page-description">
+		Start by uploading your company's financial transaction file. Our AI will analyze it to compute key metrics that will be used throughout the acquisition planning process.
+	</p>
+</div>
+
+<!-- What's Happening Info Box -->
+<div class="info-box">
+	<div class="info-box-header">
+		<div class="info-box-icon">🔍</div>
+		<h3 class="info-box-title">What happens in this step?</h3>
+	</div>
+	<div class="info-box-content">
+		When you upload your financial file, our system will automatically:
+		<ul>
+			<li><strong>Parse the data</strong> — Extract transactions from CSV or Excel files</li>
+			<li><strong>Compute bank balance</strong> — Calculate your current financial standing</li>
+			<li><strong>Calculate yearly expenditure</strong> — Understand spending patterns</li>
+			<li><strong>Generate financial metrics</strong> — Create insights for acquisition planning</li>
+		</ul>
+	</div>
+</div>
+
+<!-- Upload Card -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">📁</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Upload Financial Transactions</h2>
+			<p class="card-subtitle">Supported formats: CSV, Excel (.xlsx, .xls)</p>
+		</div>
+	</div>
+	
+	<form action="{{ url_for('upload_page') }}" method="post" enctype="multipart/form-data">
+		<div class="form-group">
+			<label>Select Your Financial File</label>
+			<input type="file" name="file" accept=".csv,.xlsx,.xls" required />
+		</div>
+		<div class="form-actions">
+			<button type="submit" class="btn btn-primary btn-lg">
+				<span class="btn-icon">⚡</span>
+				Upload & Analyze
+			</button>
+		</div>
+	</form>
+</section>
+
+<!-- Results Section -->
+{% if metrics %}
+<section class="card animate-fadeInUp">
+	<div class="card-header">
+		<div class="card-icon">📈</div>
+		<div class="card-title-group">
+			{% if metrics.error %}
+			<h2 class="card-title">Analysis Error</h2>
+			<p class="card-subtitle">There was a problem processing your file</p>
+			{% else %}
+			<h2 class="card-title">Financial Metrics Computed!</h2>
+			<p class="card-subtitle">Your data has been successfully analyzed</p>
+			{% endif %}
+		</div>
+	</div>
+	
+	{% if metrics.error %}
+		<div class="message error">
+			<span class="message-icon">⚠️</span>
+			<div>{{ metrics.error }}</div>
+		</div>
+	{% else %}
+		<div class="message success">
+			<span class="message-icon">✅</span>
+			<div>
+				<strong>Success!</strong> Your financial data has been processed. The metrics below will be used to evaluate potential acquisition targets.
+			</div>
+		</div>
+		
+		{% if metrics.bank_balance is defined or metrics.yearly_expenditure is defined %}
+		<div class="metrics-grid">
+			{% if metrics.bank_balance is defined %}
+			<div class="metric-card">
+				<div class="metric-value">${{ "{:,.2f}".format(metrics.bank_balance) }}</div>
+				<div class="metric-label">Bank Balance</div>
+			</div>
+			{% endif %}
+			{% if metrics.yearly_expenditure is defined %}
+			<div class="metric-card">
+				<div class="metric-value">${{ "{:,.2f}".format(metrics.yearly_expenditure) }}</div>
+				<div class="metric-label">Yearly Expenditure</div>
+			</div>
+			{% endif %}
+		</div>
+		{% endif %}
+		
+		<h3>📋 Complete Metrics Data</h3>
+		<pre class="json">{{ metrics | tojson(indent=2) }}</pre>
+		
+		<div class="form-actions">
+			<a href="{{ url_for('scenarios_page') }}" class="btn btn-success btn-lg">
+				Continue to Step 2: Generate Scenarios →
+			</a>
+		</div>
+	{% endif %}
+</section>
+{% endif %}
+
+{% endblock %}

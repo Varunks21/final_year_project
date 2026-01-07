@@ -1,0 +1,8 @@
+numpy
+pandas
+groq
+streamlit
+yfinance
+IPython
+Flask
+python-dotenv

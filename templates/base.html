@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>{% block title %}AI Acquisition Planner{% endblock %}</title>
+	<link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+	<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
+</head>
+<body>
+	<header class="topbar">
+		<div class="topbar-inner">
+			<a href="{{ url_for('upload_page') }}" class="logo">
+				<div class="logo-icon">🎯</div>
+				<div class="logo-text">AI <span>Acquisition</span> Planner</div>
+			</a>
+			
+			<nav class="step-progress">
+				{% set current_page = request.endpoint %}
+				
+				<!-- Step 1: Upload -->
+				<a href="{{ url_for('upload_page') }}" class="step-item {% if current_page == 'upload_page' %}active{% endif %}">
+					<span class="step-number">1</span>
+					<span>Upload</span>
+				</a>
+				<div class="step-connector"></div>
+				
+				<!-- Step 2: Scenarios -->
+				<a href="{{ url_for('scenarios_page') }}" class="step-item {% if current_page == 'scenarios_page' %}active{% endif %}">
+					<span class="step-number">2</span>
+					<span>Scenarios</span>
+				</a>
+				<div class="step-connector"></div>
+				
+				<!-- Step 3: Select -->
+				<a href="{{ url_for('select_scenario_page') }}" class="step-item {% if current_page == 'select_scenario_page' %}active{% endif %}">
+					<span class="step-number">3</span>
+					<span>Select</span>
+				</a>
+				<div class="step-connector"></div>
+				
+				<!-- Step 4: Predict -->
+				<a href="{{ url_for('predict_page') }}" class="step-item {% if current_page == 'predict_page' %}active{% endif %}">
+					<span class="step-number">4</span>
+					<span>Predict</span>
+				</a>
+				<div class="step-connector"></div>
+				
+				<!-- Step 5: Rank -->
+				<a href="{{ url_for('rank_page') }}" class="step-item {% if current_page == 'rank_page' %}active{% endif %}">
+					<span class="step-number">5</span>
+					<span>Rank</span>
+				</a>
+				<div class="step-connector"></div>
+				
+				<!-- Step 6: Results -->
+				<a href="{{ url_for('results_page') }}" class="step-item {% if current_page == 'results_page' %}active{% endif %}">
+					<span class="step-number">6</span>
+					<span>Results</span>
+				</a>
+			</nav>
+		</div>
+	</header>
+	
+	<main class="container">
+		{% block content %}{% endblock %}
+	</main>
+</body>
+</html>

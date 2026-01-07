@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+{% block title %}Step 4: Predict | AI Acquisition Planner{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div class="step-badge">
+		<span class="step-badge-icon">🤖</span>
+		STEP 4 OF 6
+	</div>
+	<h1 class="page-title">Predict <span>Acquisition Targets</span></h1>
+	<p class="page-description">
+		Apply our AI prediction models to filter and identify the best acquisition candidates based on different investment strategies.
+	</p>
+</div>
+
+<!-- What's Happening Info Box -->
+<div class="info-box">
+	<div class="info-box-header">
+		<div class="info-box-icon">📊</div>
+		<h3 class="info-box-title">What happens in this step?</h3>
+	</div>
+	<div class="info-box-content">
+		Our prediction engine analyzes companies using:
+		<ul>
+			<li><strong>Financial Data Retrieval</strong> — Fetch real-time financial data for each company</li>
+			<li><strong>Mode-Based Filtering</strong> — Apply your selected investment strategy</li>
+			<li><strong>Threshold Analysis</strong> — Filter based on minimum growth requirements</li>
+			<li><strong>Candidate Selection</strong> — Return companies matching all criteria</li>
+		</ul>
+	</div>
+</div>
+
+<!-- Prediction Settings Card -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">⚙️</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Prediction Settings</h2>
+			<p class="card-subtitle">Choose your investment strategy and filtering criteria</p>
+		</div>
+	</div>
+	
+	<form action="{{ url_for('predict_page') }}" method="post">
+		<!-- Mode Selection Cards -->
+		<label class="mb-4">Select Investment Strategy</label>
+		<div class="mode-cards">
+			<label class="mode-card" for="mode-high-growth">
+				<input type="radio" name="mode" id="mode-high-growth" value="high_growth" {% if session.mode=='high_growth' or not session.mode %}checked{% endif %} style="display:none;">
+				<div class="mode-card-icon">📈</div>
+				<div class="mode-card-title">High Growth</div>
+				<div class="mode-card-desc">Target companies with strong revenue growth and market momentum</div>
+			</label>
+			<label class="mode-card" for="mode-loss-high-cap">
+				<input type="radio" name="mode" id="mode-loss-high-cap" value="loss_high_cap" {% if session.mode=='loss_high_cap' %}checked{% endif %} style="display:none;">
+				<div class="mode-card-icon">💎</div>
+				<div class="mode-card-title">Undervalued Giants</div>
+				<div class="mode-card-desc">Find high market cap companies currently operating at a loss</div>
+			</label>
+			<label class="mode-card" for="mode-profitable">
+				<input type="radio" name="mode" id="mode-profitable" value="profitable" {% if session.mode=='profitable' %}checked{% endif %} style="display:none;">
+				<div class="mode-card-icon">💰</div>
+				<div class="mode-card-title">Profitable</div>
+				<div class="mode-card-desc">Focus on companies with proven profitability and stable earnings</div>
+			</label>
+		</div>
+		
+		<div class="form-grid form-grid-2 mt-6">
+			<div class="form-group">
+				<label>Growth Threshold (%)</label>
+				<input type="number" step="any" name="threshold" value="{{ session.threshold or 0 }}" placeholder="Minimum growth percentage..." />
+			</div>
+			<div class="form-group align-end">
+				<button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+					<span class="btn-icon">🔮</span>
+					Run Prediction Model
+				</button>
+			</div>
+		</div>
+	</form>
+	
+	{% if session.predict_error %}
+		<div class="message error mt-4">
+			<span class="message-icon">⚠️</span>
+			<div>{{ session.predict_error }}</div>
+		</div>
+	{% endif %}
+</section>
+
+<!-- Prediction Results -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">🎯</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Predicted Companies</h2>
+			<p class="card-subtitle">Companies matching your investment criteria</p>
+		</div>
+	</div>
+	
+	{% if predicted_companies %}
+		<div class="message success">
+			<span class="message-icon">✅</span>
+			<div>
+				<strong>{{ predicted_companies|length }} Companies Found!</strong> 
+				These companies match your <strong>{{ session.mode or 'high_growth' }}</strong> strategy with a threshold of <strong>{{ session.threshold or 0 }}%</strong>.
+			</div>
+		</div>
+		
+		<pre class="json">{{ predicted_companies | tojson(indent=2) }}</pre>
+		
+		<div class="form-actions">
+			<a href="{{ url_for('select_scenario_page') }}" class="btn btn-secondary">
+				← Back to Select Scenario
+			</a>
+			<a href="{{ url_for('rank_page') }}" class="btn btn-success btn-lg">
+				Continue to Step 5: Rank Companies →
+			</a>
+		</div>
+	{% else %}
+		<div class="empty-state">
+			<div class="empty-state-icon">🔍</div>
+			<h3 class="empty-state-title">No Predictions Yet</h3>
+			<p class="empty-state-desc">
+				Select a prediction mode and run the prediction model to find acquisition candidates in your target sector.
+			</p>
+		</div>
+	{% endif %}
+</section>
+
+<style>
+/* Mode Card Selection Styles */
+.mode-card:has(input:checked) {
+	border-color: var(--accent-primary);
+	background: rgba(99, 102, 241, 0.1);
+	box-shadow: 0 0 20px var(--accent-glow);
+}
+
+.mode-card:has(input:checked) .mode-card-icon {
+	transform: scale(1.1);
+}
+
+.mode-card:has(input:checked) .mode-card-title {
+	color: var(--accent-primary);
+}
+</style>
+
+{% endblock %}

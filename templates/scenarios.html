@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Step 2: Scenarios | AI Acquisition Planner{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div class="step-badge">
+		<span class="step-badge-icon">💡</span>
+		STEP 2 OF 6
+	</div>
+	<h1 class="page-title">Generate <span>Business Scenarios</span></h1>
+	<p class="page-description">
+		Describe your company and let our AI generate strategic collaboration and acquisition scenarios tailored to your business needs.
+	</p>
+</div>
+
+<!-- What's Happening Info Box -->
+<div class="info-box">
+	<div class="info-box-header">
+		<div class="info-box-icon">🤖</div>
+		<h3 class="info-box-title">What happens in this step?</h3>
+	</div>
+	<div class="info-box-content">
+		Our AI-powered scenario generator will:
+		<ul>
+			<li><strong>Analyze your company profile</strong> — Understand your business model and sector</li>
+			<li><strong>Identify synergies</strong> — Find potential collaboration opportunities</li>
+			<li><strong>Generate strategic scenarios</strong> — Create multiple acquisition/partnership options</li>
+			<li><strong>Provide recommendations</strong> — Suggest the best paths forward</li>
+		</ul>
+	</div>
+</div>
+
+<!-- Input Card -->
+<section class="card">
+	<div class="card-header">
+		<div class="card-icon">🏢</div>
+		<div class="card-title-group">
+			<h2 class="card-title">Company Information</h2>
+			<p class="card-subtitle">Tell us about your company to generate tailored scenarios</p>
+		</div>
+	</div>
+	
+	<form action="{{ url_for('scenarios_page') }}" method="post">
+		<div class="form-grid form-grid-2">
+			<div class="form-group">
+				<label>Company Name</label>
+				<input type="text" name="company_name" value="{{ session.company_name or '' }}" placeholder="e.g., Acme Technologies Inc." />
+			</div>
+			<div class="form-group">
+				<label>Industry Sector</label>
+				<input type="text" name="sector" value="{{ session.sector or '' }}" placeholder="e.g., Technology, Healthcare, Finance" required />
+			</div>
+			<div class="form-group full-width">
+				<label>Company Description</label>
+				<textarea name="description" rows="4" placeholder="Describe your company's main business activities, products/services, target market, and strategic goals..." required>{{ session.description or '' }}</textarea>
+			</div>
+		</div>
+		<div class="form-actions">
+			<a href="{{ url_for('upload_page') }}" class="btn btn-secondary">
+				← Back to Upload
+			</a>
+			<button type="submit" class="btn btn-primary btn-lg">
+				<span class="btn-icon">✨</span>
+				Generate AI Scenarios
+			</button>
+		</div>
+	</form>
+</section>
+
+<!-- Generated Scenarios -->
+{% if scenarios %}
+<section class="card animate-fadeInUp">
+	<div class="card-header">
+		<div class="card-icon">🎯</div>
+		<div class="card-title-group">
+			<h2 class="card-title">AI-Generated Scenarios</h2>
+			<p class="card-subtitle">Strategic collaboration opportunities for your company</p>
+		</div>
+	</div>
+	
+	<div class="message success">
+		<span class="message-icon">✅</span>
+		<div>
+			<strong>Scenarios Generated!</strong> Review the strategic options below and select one to proceed with in the next step.
+		</div>
+	</div>
+	
+	<div class="scenarios-display">
+		<pre class="mono">{{ scenarios }}</pre>
+	</div>
+	
+	<div class="form-actions">
+		<a href="{{ url_for('select_scenario_page') }}" class="btn btn-success btn-lg">
+			Continue to Step 3: Select Scenario →
+		</a>
+	</div>
+</section>
+{% endif %}
+
+{% endblock %}

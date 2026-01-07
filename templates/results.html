@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% block title %}Results Summary | AI Acquisition Planner{% endblock %}
+{% block content %}
+
+<!-- Page Header -->
+<div class="page-header">
+	<div class="step-badge">
+		<span class="step-badge-icon">🎉</span>
+		FINAL STEP
+	</div>
+	<h1 class="page-title">Complete <span>Analysis Summary</span></h1>
+	<p class="page-description">
+		Congratulations! Here's a comprehensive overview of your entire acquisition planning journey, from financial analysis to final rankings.
+	</p>
+</div>
+
+<!-- Success Banner -->
+<div class="info-box" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(52, 211, 153, 0.08) 100%); border-color: rgba(16, 185, 129, 0.3);">
+	<div class="info-box-header">
+		<div class="info-box-icon" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%);">✅</div>
+		<h3 class="info-box-title" style="color: #6ee7b7;">Analysis Complete!</h3>
+	</div>
+	<div class="info-box-content" style="color: #a7f3d0;">
+		Your AI-powered acquisition planning analysis is complete. Review the summary below for:
+		<ul>
+			<li><strong>Financial Metrics</strong> — Your company's financial health indicators</li>
+			<li><strong>Strategic Scenarios</strong> — AI-generated collaboration opportunities</li>
+			<li><strong>Predicted Companies</strong> — Candidates matching your investment criteria</li>
+			<li><strong>Final Rankings</strong> — Best acquisition targets ranked by suitability</li>
+		</ul>
+	</div>
+</div>
+
+<!-- Results Grid -->
+<div class="results-grid">
+	
+	<!-- Financial Metrics -->
+	<section class="results-section">
+		<div class="results-section-header">
+			<div class="results-section-icon blue">📊</div>
+			<h3 class="results-section-title">Financial Metrics</h3>
+		</div>
+		{% if metrics %}
+			{% if metrics.bank_balance is defined or metrics.yearly_expenditure is defined %}
+			<div class="metrics-grid">
+				{% if metrics.bank_balance is defined %}
+				<div class="metric-card">
+					<div class="metric-value">${{ "{:,.0f}".format(metrics.bank_balance) }}</div>
+					<div class="metric-label">Bank Balance</div>
+				</div>
+				{% endif %}
+				{% if metrics.yearly_expenditure is defined %}
+				<div class="metric-card">
+					<div class="metric-value">${{ "{:,.0f}".format(metrics.yearly_expenditure) }}</div>
+					<div class="metric-label">Yearly Expenditure</div>
+				</div>
+				{% endif %}
+			</div>
+			{% endif %}
+			<details class="mt-4">
+				<summary style="cursor: pointer; color: var(--text-secondary); font-size: 14px;">View Raw Data</summary>
+				<pre class="json">{{ metrics | tojson(indent=2) }}</pre>
+			</details>
+		{% else %}
+			<div class="empty-state">
+				<div class="empty-state-icon">📁</div>
+				<p class="empty-state-desc">No financial data uploaded</p>
+			</div>
+		{% endif %}
+	</section>
+	
+	<!-- Scenarios -->
+	<section class="results-section">
+		<div class="results-section-header">
+			<div class="results-section-icon purple">💡</div>
+			<h3 class="results-section-title">Generated Scenarios</h3>
+		</div>
+		{% if scenarios %}
+			<pre class="mono" style="max-height: 300px; overflow-y: auto;">{{ scenarios }}</pre>
+		{% else %}
+			<div class="empty-state">
+				<div class="empty-state-icon">💡</div>
+				<p class="empty-state-desc">No scenarios generated</p>
+			</div>
+		{% endif %}
+	</section>
+	
+	<!-- Predicted Companies -->
+	<section class="results-section full-width">
+		<div class="results-section-header">
+			<div class="results-section-icon orange">🎯</div>
+			<h3 class="results-section-title">Predicted Companies</h3>
+		</div>
+		{% if predicted_companies %}
+			<div class="message success mb-4">
+				<span class="message-icon">✅</span>
+				<div><strong>{{ predicted_companies|length }} companies</strong> matched your investment criteria</div>
+			</div>
+			<pre class="json" style="max-height: 300px; overflow-y: auto;">{{ predicted_companies | tojson(indent=2) }}</pre>
+		{% else %}
+			<div class="empty-state">
+				<div class="empty-state-icon">🎯</div>
+				<p class="empty-state-desc">No predictions generated</p>
+			</div>
+		{% endif %}
+	</section>
+	
+	<!-- Ranked Companies -->
+	<section class="results-section full-width">
+		<div class="results-section-header">
+			<div class="results-section-icon green">🏆</div>
+			<h3 class="results-section-title">Final Acquisition Rankings</h3>
+		</div>
+		{% if ranked_companies %}
+			{% if ranked_companies.text_before %}
+			<div class="ranked-text-content">
+				<pre class="mono">{{ ranked_companies.text_before }}</pre>
+			</div>
+			{% endif %}
+			
+			{% if ranked_companies.ranked_companies is defined %}
+				{% if ranked_companies.mode %}
+				<div class="message info mb-4">
+					<span class="message-icon">📌</span>
+					<div><strong>Strategy:</strong> {{ ranked_companies.mode }}</div>
+				</div>
+				{% endif %}
+				
+				{% if ranked_companies.ranked_companies %}
+				<div class="table-container">
+					<table class="ranked-table">
+						<thead>
+							<tr>
+								<th>Rank</th>
+								<th>Company Name</th>
+								<th>Symbol</th>
+								<th>Gross Profit</th>
+								<th>Revenue Growth</th>
+								<th>Market Cap</th>
+								{% if ranked_companies.ranked_companies[0].required_amount is defined %}
+								<th>Required Amount</th>
+								{% endif %}
+							</tr>
+						</thead>
+						<tbody>
+							{% for company in ranked_companies.ranked_companies %}
+							<tr>
+								<td>
+									{% set rank = company.rank or loop.index %}
+									<span class="rank-badge {% if rank == 1 %}rank-1{% elif rank == 2 %}rank-2{% elif rank == 3 %}rank-3{% else %}rank-other{% endif %}">
+										{{ rank }}
+									</span>
+								</td>
+								<td><strong>{{ company.name or 'N/A' }}</strong></td>
+								<td>{{ company.symbol or 'N/A' }}</td>
+								<td>${{ company.gross_profit_formatted if company.gross_profit_formatted else (company.gross_profit if company.gross_profit else 'N/A') }}</td>
+								<td>{{ company.revenue_growth_formatted if company.revenue_growth_formatted else (company.revenue_growth ~ '%' if company.revenue_growth else 'N/A') }}</td>
+								<td>${{ company.market_cap_formatted if company.market_cap_formatted else (company.market_cap if company.market_cap else 'N/A') }}</td>
+								{% if company.required_amount is defined %}
+								<td><strong>${{ company.required_amount_formatted if company.required_amount_formatted else (company.required_amount if company.required_amount else 'N/A') }}</strong></td>
+								{% endif %}
+							</tr>
+							{% endfor %}
+						</tbody>
+					</table>
+				</div>
+				{% endif %}
+				
+				{% if ranked_companies.required_amount %}
+				<div class="metrics-grid mt-6">
+					<div class="metric-card" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.2);">
+						<div class="metric-value" style="color: #6ee7b7;">${{ ranked_companies.required_amount_formatted if ranked_companies.required_amount_formatted else ranked_companies.required_amount }}</div>
+						<div class="metric-label">Total Investment Required</div>
+					</div>
+				</div>
+				{% endif %}
+			{% elif ranked_companies %}
+				<pre class="json">{{ ranked_companies | tojson(indent=2) }}</pre>
+			{% endif %}
+			
+			{% if ranked_companies.text_after %}
+			<div class="ranked-text-content mt-4">
+				<pre class="mono">{{ ranked_companies.text_after }}</pre>
+			</div>
+			{% endif %}
+		{% else %}
+			<div class="empty-state">
+				<div class="empty-state-icon">🏆</div>
+				<p class="empty-state-desc">No rankings generated</p>
+			</div>
+		{% endif %}
+	</section>
+</div>
+
+<!-- Action Buttons -->
+<div class="card text-center" style="margin-top: 32px;">
+	<div class="card-header" style="border-bottom: none; justify-content: center;">
+		<div class="card-icon">🚀</div>
+		<div class="card-title-group text-center">
+			<h2 class="card-title">Ready for Your Presentation!</h2>
+			<p class="card-subtitle">Your acquisition analysis is complete and presentation-ready</p>
+		</div>
+	</div>
+	<div class="form-actions" style="justify-content: center; border-top: none; padding-top: 0;">
+		<a href="{{ url_for('upload_page') }}" class="btn btn-secondary">
+			🔄 Start New Analysis
+		</a>
+		<button onclick="window.print()" class="btn btn-primary btn-lg">
+			🖨️ Print Report
+		</button>
+	</div>
+</div>
+
+<style>
+@media print {
+	.topbar, .btn, button, .form-actions {
+		display: none !important;
+	}
+	.card, .results-section {
+		break-inside: avoid;
+		box-shadow: none;
+		border: 1px solid #ddd;
+	}
+	body {
+		background: white;
+		color: black;
+	}
+	.page-title, .card-title, .results-section-title {
+		color: black;
+	}
+}
+</style>
+
+{% endblock %}
